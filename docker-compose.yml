@@ -1,0 +1,50 @@
+services:
+  # Emulador principal de AWS (Panel Maestro)
+  floci-aws:
+    image: floci/floci:latest
+    container_name: floci-aws
+    ports:
+      - "4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - FLOCI_AZURE_ENDPOINT=http://floci-azure:4577
+      - FLOCI_GCP_ENDPOINT=http://floci-gcp:4588
+      - VITE_AZURE_ENDPOINT=http://localhost:4577
+      - VITE_GCP_ENDPOINT=http://localhost:4588
+    networks:
+      - floci_default
+    restart: always
+
+  # Emulador de Azure
+  floci-azure:
+    image: floci/floci-az
+    container_name: floci-azure
+    ports:
+      - "4577:4577"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - ASPNETCORE_URLS=http://0.0.0.0:4577
+    networks:
+      - floci_default
+    restart: always
+
+  # Emulador de Google Cloud
+  floci-gcp:
+    image: floci/floci-gcp
+    container_name: floci-gcp
+    ports:
+      - "4588:4588"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - QUARKUS_HTTP_HOST=0.0.0.0
+      - FLOCI_GCP_PROJECT=floci-local
+    networks:
+      - floci_default
+    restart: always
+
+networks:
+  floci_default:
+    name: floci_default
